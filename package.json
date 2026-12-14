@@ -1,6 +1,6 @@
 {
   "name": "@enfyra/sdk-nuxt",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Nuxt module for Enfyra — SSR-safe client, composables, and cookie bridge proxy",
   "license": "MIT",
   "type": "module",
