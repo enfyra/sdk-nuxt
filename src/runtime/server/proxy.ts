@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
@@ -5,11 +6,20 @@ import { defineEventHandler, proxyRequest } from 'h3';
 import { Agent, fetch as undiciFetch } from 'undici';
 import { useRuntimeConfig } from '#imports';
 import { beginProxyDelivery, deliveryHopHeader } from './proxy-delivery';
+import { attachSocketUpgradeProxy } from './socket-upgrade';
 
 const dispatchers = new Map<string, Agent>();
 
 export default defineEventHandler(async (event) => {
   const { appUrl, routePrefix, proxy } = useRuntimeConfig().enfyra;
+  const server = (event.node.req.socket as { server?: Server } | undefined)?.server;
+  if (server) {
+    attachSocketUpgradeProxy(server, {
+      appUrl,
+      routePrefix,
+      headersTimeout: proxy.headersTimeout,
+    });
+  }
   const dispatcher = getDispatcher(proxy.headersTimeout, proxy.bodyTimeout);
   const path = event.path.slice(routePrefix === '/' ? 0 : routePrefix.length);
   const socketPath = /^\/socket\.io(?:\/|\?|$)/.test(path);

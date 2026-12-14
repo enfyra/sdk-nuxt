@@ -61,6 +61,10 @@ describe('@enfyra/sdk-nuxt module', () => {
     });
     expect(nuxt.options.routeRules).toEqual({});
     expect(mocks.addServerHandler).toHaveBeenCalledWith({
+      middleware: true,
+      handler: './runtime/server/socket-upgrade.middleware',
+    });
+    expect(mocks.addServerHandler).toHaveBeenCalledWith({
       route: '/enfyra/**',
       handler: './runtime/server/proxy',
     });

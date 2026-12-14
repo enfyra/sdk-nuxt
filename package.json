@@ -25,7 +25,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@enfyra/sdk-core": "0.1.13",
+    "@enfyra/sdk-core": "0.1.14",
     "@nuxt/kit": "^3.12.0",
     "h3": "^1.15.11",
     "undici": "^8.10.0"

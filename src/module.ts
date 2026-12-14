@@ -74,6 +74,10 @@ export default defineNuxtModule<EnfyraNuxtOptions>({
     }
     const resolver = createResolver(import.meta.url);
     addServerHandler({
+      middleware: true,
+      handler: resolver.resolve('./runtime/server/socket-upgrade.middleware'),
+    });
+    addServerHandler({
       route: routeRule,
       handler: resolver.resolve('./runtime/server/proxy'),
     });
