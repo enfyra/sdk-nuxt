@@ -19,5 +19,6 @@ export interface StorageUploadOptions {
   title?: string;
   description?: string;
   storageConfig?: number | string;
+  isPublic?: boolean;
   uploadId?: string;
 }

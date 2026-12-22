@@ -1,10 +1,12 @@
 import { readonly, ref } from 'vue';
+import { useRuntimeConfig } from '#app';
 import type { FileRecord, FolderNode } from '@enfyra/sdk-core';
 import type { StorageUploadOptions } from '../types';
 import { useEnfyra } from './useEnfyra';
 
 export function useStorage() {
   const client = useEnfyra();
+  const config = useRuntimeConfig();
   const uploading = ref(false);
 
   const upload = async (
@@ -27,7 +29,10 @@ export function useStorage() {
   };
 
   const getDownloadUrl = (fileId: number | string): string => {
-    return client.storage.getDownloadUrl(fileId);
+    const publicBase = String(
+      config.public?.enfyra?.baseUrl || '/enfyra',
+    ).replace(/\/+$/, '');
+    return `${publicBase}/assets/${encodeURIComponent(String(fileId))}`;
   };
 
   const getFolderTree = async (): Promise<FolderNode[] | null> => {

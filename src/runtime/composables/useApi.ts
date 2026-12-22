@@ -33,8 +33,10 @@ export function useQuery<T = unknown>(
     totalCount?: number;
     filterCount?: number;
   } | null>(null);
+  let generation = 0;
 
   const refresh = async (): Promise<T | null> => {
+    const current = ++generation;
     pending.value = true;
     status.value = 'pending';
     error.value = null;
@@ -48,11 +50,13 @@ export function useQuery<T = unknown>(
       if (meta) builder.meta(meta);
       if (deep) builder.deep(deep);
       const result = await builder.execute();
+      if (current !== generation) return null;
       data.value = result.data as T;
       queryMeta.value = result.meta ?? null;
       status.value = 'success';
       return result.data as T;
     } catch (err) {
+      if (current !== generation) return null;
       error.value = isEnfyraError(err)
         ? err
         : ({
@@ -62,7 +66,7 @@ export function useQuery<T = unknown>(
       status.value = 'error';
       return null;
     } finally {
-      pending.value = false;
+      if (current === generation) pending.value = false;
     }
   };
 
@@ -101,7 +105,7 @@ export function useMutation<T = unknown>(
     try {
       let result: T | null = null;
 
-      if (params.ids && params.ids.length > 0) {
+      if (params.ids && params.ids.length > 0 && operation !== 'insert') {
         const settled = await Promise.allSettled(
           params.ids.map(async (id) => {
             if (operation === 'delete')
